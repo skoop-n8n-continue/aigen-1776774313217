@@ -1,0 +1,33 @@
+{
+  "template_id": "quick-notes-minimal-2026",
+  "name": "QuickNotes Minimalist App",
+  "created_at": "2026-04-21T10:00:00Z",
+  "version": "1.0.0",
+  "theme": {
+    "style": "minimalist_productivity",
+    "description": "A clean, focused notes application with glassmorphism and subtle lighting.",
+    "colors": ["#00b7af", "#10181f", "#f8f9fa"],
+    "mood": "focused, serene, professional",
+    "tags": ["productivity", "minimal", "glassmorphism", "localStorage"]
+  },
+  "capabilities": {
+    "persistence": "localStorage",
+    "theme_support": ["light", "dark"],
+    "search": true,
+    "pinning": true
+  },
+  "animation": {
+    "engine": "CSS Transitions",
+    "entrance_duration": 0.5,
+    "hover_effects": true
+  },
+  "assets": {
+    "background": "assets/notes_app_bg.png",
+    "fonts": ["Inter", "Playfair Display"]
+  },
+  "technical": {
+    "resolution": "responsive",
+    "performance": "optimized",
+    "frameworks": "none"
+  }
+}

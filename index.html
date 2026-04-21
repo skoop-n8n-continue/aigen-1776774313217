@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickNotes | Minimalist Notes App</title>
+
+    <!-- Cache Control -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #00b7af;
+            --bg-light: #f8f9fa;
+            --bg-dark: #10181f;
+            --card-light: rgba(255, 255, 255, 0.85);
+            --card-dark: rgba(25, 33, 41, 0.9);
+            --text-light: #1a1a1a;
+            --text-dark: #e0e0e0;
+            --border-light: rgba(0, 0, 0, 0.05);
+            --border-dark: rgba(255, 255, 255, 0.05);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: var(--bg-dark);
+            --card-color: var(--card-dark);
+            --text-color: var(--text-dark);
+            --border-color: var(--border-dark);
+        }
+
+        [data-theme="light"] {
+            --bg-color: var(--bg-light);
+            --card-color: var(--card-light);
+            --text-color: var(--text-light);
+            --border-color: var(--border-light);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            /* Placeholder background URL, will be overlaid by a semi-transparent gradient */
+            background-image: url('assets/notes_app_bg.png?v=a1b2c3');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        [data-theme="dark"] body::before {
+            background: linear-gradient(135deg, rgba(16, 24, 31, 0.9) 0%, rgba(16, 24, 31, 0.7) 100%);
+        }
+
+        header {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            background: var(--card-color);
+            color: var(--text-color);
+            width: 250px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            width: 320px;
+            box-shadow: 0 0 0 3px rgba(0, 183, 175, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-color);
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-color);
+            transform: rotate(15deg);
+        }
+
+        main {
+            flex: 1;
+            padding: 3rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .input-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 4rem;
+        }
+
+        .note-input-wrapper {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-color);
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .note-input-wrapper:focus-within {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .note-textarea {
+            width: 100%;
+            border: none;
+            background: transparent;
+            resize: none;
+            outline: none;
+            color: var(--text-color);
+            font-size: 1.1rem;
+            min-height: 50px;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        .note-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 183, 175, 0.3);
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .note-card {
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            cursor: default;
+            animation: fadeIn 0.5s ease backwards;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .note-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            border-color: rgba(0, 183, 175, 0.2);
+        }
+
+        .note-card.pinned {
+            border-left: 4px solid var(--primary);
+        }
+
+        .note-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 60px;
+        }
+
+        .note-date {
+            font-size: 0.75rem;
+            opacity: 0.5;
+            font-weight: 500;
+        }
+
+        .note-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .note-card:hover .note-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 8px;
+            color: var(--text-color);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #f44336;
+        }
+
+        .pin-icon {
+            color: var(--primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 4rem;
+            opacity: 0.6;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .search-input { width: 160px; }
+            .search-input:focus { width: 200px; }
+            .notes-grid { grid-template-columns: 1fr; }
+            header { padding: 1.5rem 5%; }
+            .logo { font-size: 1.4rem; }
+        }
+
+        /* Modal for editing */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card-color);
+            width: 90%;
+            max-width: 600px;
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <header>
+        <div class="logo">QuickNotes</div>
+        <div class="header-actions">
+            <div class="search-container">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" class="search-input" placeholder="Search notes..." id="searchInput">
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <svg id="moonIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg id="sunIcon" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="input-section">
+            <div class="note-input-wrapper">
+                <textarea class="note-textarea" placeholder="Take a note..." id="noteInput"></textarea>
+                <div class="note-footer" id="inputFooter" style="display: none;">
+                    <button class="btn-add" id="btnAdd">Add Note</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="notes-grid" id="notesGrid">
+            <!-- Notes will be injected here -->
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Edit Note</div>
+                <button class="action-btn" id="closeModal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <textarea class="note-textarea" id="editTextarea" style="min-height: 200px;"></textarea>
+            <div class="note-footer">
+                <button class="btn-add" id="btnSaveEdit">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let notes = JSON.parse(localStorage.getItem('quick_notes')) || [];
+        let isDarkMode = localStorage.getItem('theme') === 'dark';
+        let editingNoteId = null;
+
+        const noteInput = document.getElementById('noteInput');
+        const inputFooter = document.getElementById('inputFooter');
+        const btnAdd = document.getElementById('btnAdd');
+        const notesGrid = document.getElementById('notesGrid');
+        const searchInput = document.getElementById('searchInput');
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const moonIcon = document.getElementById('moonIcon');
+        const sunIcon = document.getElementById('sunIcon');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const editTextarea = document.getElementById('editTextarea');
+        const btnSaveEdit = document.getElementById('btnSaveEdit');
+        const closeModal = document.getElementById('closeModal');
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderNotes();
+        });
+
+        // Theme Logic
+        function initTheme() {
+            if (isDarkMode) {
+                body.setAttribute('data-theme', 'dark');
+                moonIcon.style.display = 'none';
+                sunIcon.style.display = 'block';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                moonIcon.style.display = 'block';
+                sunIcon.style.display = 'none';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            initTheme();
+        });
+
+        // Input Logic
+        noteInput.addEventListener('focus', () => {
+            inputFooter.style.display = 'flex';
+        });
+
+        // Auto-expand textarea
+        noteInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Add Note
+        btnAdd.addEventListener('click', () => {
+            const content = noteInput.value.trim();
+            if (content) {
+                const newNote = {
+                    id: Date.now(),
+                    content,
+                    date: new Date().toLocaleString(),
+                    pinned: false
+                };
+                notes.unshift(newNote);
+                saveNotes();
+                noteInput.value = '';
+                noteInput.style.height = 'auto';
+                inputFooter.style.display = 'none';
+                renderNotes();
+            }
+        });
+
+        // Search Logic
+        searchInput.addEventListener('input', (e) => {
+            renderNotes(e.target.value.toLowerCase());
+        });
+
+        // Save to LocalStorage
+        function saveNotes() {
+            localStorage.setItem('quick_notes', JSON.stringify(notes));
+        }
+
+        // Render Notes
+        function renderNotes(filter = '') {
+            const filteredNotes = notes.filter(n => n.content.toLowerCase().includes(filter));
+
+            // Sort: pinned first, then by date descending
+            filteredNotes.sort((a, b) => {
+                if (a.pinned === b.pinned) return b.id - a.id;
+                return a.pinned ? -1 : 1;
+            });
+
+            if (filteredNotes.length === 0) {
+                notesGrid.innerHTML = `
+                    <div class="empty-state">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem; opacity: 0.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        <p>${filter ? 'No notes match your search.' : 'Your notes will appear here.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            notesGrid.innerHTML = filteredNotes.map(note => `
+                <div class="note-card ${note.pinned ? 'pinned' : ''}" data-id="${note.id}">
+                    <div class="note-actions">
+                        <button class="action-btn" onclick="togglePin(${note.id})" title="Pin note">
+                            <svg class="${note.pinned ? 'pin-icon' : ''}" width="16" height="16" viewBox="0 0 24 24" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        </button>
+                        <button class="action-btn" onclick="openEdit(${note.id})" title="Edit note">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                        <button class="action-btn delete" onclick="deleteNote(${note.id})" title="Delete note">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </button>
+                    </div>
+                    <div class="note-content" onclick="openEdit(${note.id})">${escapeHtml(note.content)}</div>
+                    <div class="note-date">${note.date}</div>
+                </div>
+            `).join('');
+        }
+
+        // Action Handlers
+        window.deleteNote = (id) => {
+            if (confirm('Are you sure you want to delete this note?')) {
+                notes = notes.filter(n => n.id !== id);
+                saveNotes();
+                renderNotes(searchInput.value.toLowerCase());
+            }
+        };
+
+        window.togglePin = (id) => {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                note.pinned = !note.pinned;
+                saveNotes();
+                renderNotes(searchInput.value.toLowerCase());
+            }
+        };
+
+        window.openEdit = (id) => {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                editingNoteId = id;
+                editTextarea.value = note.content;
+                modalOverlay.classList.add('active');
+                editTextarea.focus();
+            }
+        };
+
+        btnSaveEdit.addEventListener('click', () => {
+            const note = notes.find(n => n.id === editingNoteId);
+            if (note) {
+                note.content = editTextarea.value.trim();
+                note.date = new Date().toLocaleString() + ' (edited)';
+                saveNotes();
+                closeEditModal();
+                renderNotes(searchInput.value.toLowerCase());
+            }
+        });
+
+        function closeEditModal() {
+            modalOverlay.classList.remove('active');
+            editingNoteId = null;
+        }
+
+        closeModal.addEventListener('click', closeEditModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeEditModal();
+        });
+
+        // Utility
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Close input footer when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.note-input-wrapper') && noteInput.value.trim() === '') {
+                inputFooter.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
